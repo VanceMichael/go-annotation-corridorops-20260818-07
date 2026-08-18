@@ -15,11 +15,8 @@ func EvaluateTechnicianIsQualified(ctx Context) (Result, error) {
 	if ctx.Status != "valid" {
 		return deny("certification_inactive", "required certification is not active"), nil
 	}
-	beforeStart := ctx.Now.Before(ctx.ValidFrom)
-	afterEnd := ctx.Now.After(ctx.ValidUntil)
-	outside := beforeStart || afterEnd
-	if outside {
-		return deny("certification_outside_validity", "certification is outside the stored validity range"), nil
+	if ctx.Now.Before(ctx.ValidFrom) || !ctx.Now.Before(ctx.ValidUntil) {
+		return deny("certification_outside_validity", "certification is not valid at departure time"), nil
 	}
 	if !ctx.Flags["medical_clearance"] {
 		return deny("medical_clearance", "medical clearance is missing"), nil
